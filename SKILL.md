@@ -44,13 +44,17 @@ Use another language only when the user explicitly asks for it, when quoting sou
    - Recovery point changed -> update the current unit `Handoff.md`.
    - Stable conclusion another thread should know long-term -> update the matching existing `llm-wiki/` page.
    - No recovery or long-term change -> write nothing and say why.
-4. Write only the right layer:
+4. Route each stable conclusion by reuse scope before writing:
+   - Ask: would this conclusion stay true and useful in a different project doing a similar task tomorrow? Yes -> write the general fact to the matching `global/llm-wiki/<topic>.md` page and keep only project-specific application details plus a wikilink pointer in the project wiki. Unsure -> keep it project-level (default down).
+   - Rule of two: if this session used or rewrote a conclusion that lives in another project's wiki, promote it to a global topic page now.
+   - Read before write: read the target topic page first and merge into an existing same-subject entry when one exists; never blind-append. Create a new topic page only when no existing topic fits, and update `## Triggers` in `global/llm-wiki/index.md` in the same pass.
+5. Write only the right layer:
    - `Handoff.md` gets current status, active files, open questions, next actions, and resume context.
    - `llm-wiki/` gets stable decisions, methods, pitfalls, memory, entity/concept, or evidence entries.
    - `log.md` is only for genuinely major knowledge operations, not routine crystallize.
    - Tool-private memory, process replay, and agent caches never become vault authority.
-5. If `Handoff.md` has `## Tracks`, sweep all live tracks before finalizing. Preserve non-focus tracks unless the work explicitly closed them.
-6. Run the review checklist below before reporting completion.
+6. If `Handoff.md` has `## Tracks`, sweep all live tracks before finalizing. Preserve non-focus tracks unless the work explicitly closed them.
+7. Run the review checklist below before reporting completion.
 
 ## Command: distill
 
@@ -105,6 +109,8 @@ LLM wiki review:
 - New pages are linked from the local `llm-wiki/index.md`.
 - Claims have confidence; evidence claims point to sources.
 - Unresolved contradictions are recorded in the designated place instead of hidden.
+- Cross-project reusable conclusions are routed to `global/llm-wiki/` topic pages; no fact is duplicated across layers (project keeps application details plus a pointer).
+- Entry headings and field sets match the `llm-wiki-format.md` template for the page type: claim pages (method / pitfall / topic) key by stable subject name, event pages (decisions / evidence / log) key by date.
 - No aliased wikilinks appear inside Markdown tables.
 
 Behavior review:
@@ -135,3 +141,4 @@ For content-only edits, run the smallest relevant check and report what was skip
 | Treats `收尾` or "cleanup docs" as crystallize. | Do not trigger unless dedicated words or explicit evidence intent appear. |
 | Writes process logs to `llm-wiki/`. | Only stable conclusions belong there. |
 | Appends to stale Handoff lists. | Rewrite sliding windows within the documented caps. |
+| Appends a new dated entry to a claim page (methods / pitfalls / topic) instead of merging. | Claim pages key by subject: locate the existing entry, rewrite it in place, bump `updated` / `验证于`. |

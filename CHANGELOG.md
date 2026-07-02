@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 - 2026-07-02
+
+- Adds a reuse-scope routing step to `crystallize`: general conclusions go to `global/llm-wiki/<topic>.md` topic pages, projects keep application details plus a pointer (single ownership, rule of two, read-before-write merge).
+- Review checklist now enforces cross-layer dedupe and llm-wiki-format entry schemas: claim pages key by stable subject name, event pages key by date.
+- Adds a failure mode for appending dated entries to claim pages instead of merging in place.
+
 ## 0.3.3 - 2026-06-30
 
 - Removes Codex plugin metadata and the duplicate `codex/` alias mirror.
