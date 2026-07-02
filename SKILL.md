@@ -23,6 +23,8 @@ Dedicated triggers:
 
 Do not use this skill for `neat-freak`, deep audits, broad doc cleanup, memory sync, or a polished "结晶版" summary unless the user explicitly asks for that separate task. Bare `收尾`, "wrap up", "整理一下", and "sync my notes" are not crystallize triggers.
 
+Vault wrap-up rules (the vault's handoff protocol `## Write Timing`) may propose crystallize when a non-trivial task ends; that proposal path lives in the protocol, while promotion behavior stays in this skill.
+
 Agents that have not installed this skill are an installation/update concern, not a reason to duplicate crystallize behavior back into vault protocols. Do not create `.claude/skills`, `.agents/skills`, junctions, or per-agent install paths unless the user explicitly asks for installation work.
 
 Native command wrappers live in `commands/` and `commands/<agent>/`. Shared ordinary alias skills live under `skills/`; do not add duplicate alias `SKILL.md` files under platform-specific directories because Codex may recursively discover them twice. Treat all of them as explicit invocation adapters; keep `SKILL.md` as the behavior authority when updating them.
@@ -46,7 +48,7 @@ Use another language only when the user explicitly asks for it, when quoting sou
    - No recovery or long-term change -> write nothing and say why.
 4. Route each stable conclusion by reuse scope before writing:
    - Ask: would this conclusion stay true and useful in a different project doing a similar task tomorrow? Yes -> write the general fact to the matching `global/llm-wiki/<topic>.md` page and keep only project-specific application details plus a wikilink pointer in the project wiki. Unsure -> keep it project-level (default down).
-   - Rule of two: if this session used or rewrote a conclusion that lives in another project's wiki, promote it to a global topic page now.
+   - Rule of two: if this session used or rewrote a conclusion that lives in another project's wiki, promote it to a global topic page now. This rule fires only when the session actually read or explicitly cited that other project's wiki entry; it does not claim coverage of private agent memory, model recall, or sources never read this session — those cases route by the reuse-scope question above.
    - Read before write: read the target topic page first and merge into an existing same-subject entry when one exists; never blind-append. Create a new topic page only when no existing topic fits, and update `## Triggers` in `global/llm-wiki/index.md` in the same pass.
 5. Write only the right layer:
    - `Handoff.md` gets current status, active files, open questions, next actions, and resume context.
@@ -142,3 +144,4 @@ For content-only edits, run the smallest relevant check and report what was skip
 | Writes process logs to `llm-wiki/`. | Only stable conclusions belong there. |
 | Appends to stale Handoff lists. | Rewrite sliding windows within the documented caps. |
 | Appends a new dated entry to a claim page (methods / pitfalls / topic) instead of merging. | Claim pages key by subject: locate the existing entry, rewrite it in place, bump `updated` / `验证于`. |
+| Claims rule of two covers private memory or unread sources. | Rule of two needs an other-project wiki entry actually read or explicitly cited this session; otherwise route by the reuse-scope question. |

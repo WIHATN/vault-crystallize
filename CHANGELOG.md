@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 - 2026-07-02
+
+- Clarifies the rule-of-two boundary: it fires only on other-project wiki entries actually read or explicitly cited this session, never on private agent memory, model recall, or unread sources.
+- Documents that vault wrap-up rules may propose crystallize when a non-trivial task ends; the proposal path lives in the vault protocol, promotion behavior stays in this skill.
+- Adds a failure mode for overclaiming rule-of-two coverage.
+
 ## 0.4.0 - 2026-07-02
 
 - Adds a reuse-scope routing step to `crystallize`: general conclusions go to `global/llm-wiki/<topic>.md` topic pages, projects keep application details plus a pointer (single ownership, rule of two, read-before-write merge).
