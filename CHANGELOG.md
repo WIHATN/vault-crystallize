@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 - 2026-08-03
+
+- Removes the redundant `crystallize` and `distill` alias skills; the main skill metadata already handles those triggers.
+- Keeps the main `vault-crystallize` skill and native command wrappers as the supported invocation surfaces.
+- Rejects reintroducing the removed alias skill directories during artifact validation.
+
 ## 0.4.1 - 2026-07-02
 
 - Clarifies the rule-of-two boundary: it fires only on other-project wiki entries actually read or explicitly cited this session, never on private agent memory, model recall, or unread sources.

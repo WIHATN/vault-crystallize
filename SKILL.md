@@ -27,7 +27,7 @@ Vault wrap-up rules (the vault's handoff protocol `## Write Timing`) may propose
 
 Agents that have not installed this skill are an installation/update concern, not a reason to duplicate crystallize behavior back into vault protocols. Do not create `.claude/skills`, `.agents/skills`, junctions, or per-agent install paths unless the user explicitly asks for installation work.
 
-Native command wrappers live in `commands/` and `commands/<agent>/`. Shared ordinary alias skills live under `skills/`; do not add duplicate alias `SKILL.md` files under platform-specific directories because Codex may recursively discover them twice. Treat all of them as explicit invocation adapters; keep `SKILL.md` as the behavior authority when updating them.
+Native command wrappers live in `commands/` and `commands/<agent>/`. Treat them as explicit invocation adapters and keep `SKILL.md` as the behavior authority when updating them. Do not add alias skills for `crystallize` or `distill`; the main skill metadata already handles those triggers.
 
 ## Language Defaults
 

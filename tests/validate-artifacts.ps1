@@ -13,9 +13,7 @@ $requiredFiles = @(
     'commands/claude/crystallize.md',
     'commands/claude/distill.md',
     'commands/gemini/crystallize.toml',
-    'commands/gemini/distill.toml',
-    'skills/crystallize/SKILL.md',
-    'skills/distill/SKILL.md'
+    'commands/gemini/distill.toml'
 )
 
 $missing = @()
@@ -36,19 +34,25 @@ if (Test-Path -LiteralPath (Join-Path $Root '.codex-plugin')) {
     throw ".codex-plugin must not exist; Codex installation uses ordinary sibling skills"
 }
 if (Test-Path -LiteralPath (Join-Path $Root 'codex')) {
-    throw "codex/ must not exist; use skills/ as the single alias skill source"
+    throw "codex/ must not exist; platform-specific alias directories create duplicate discovery paths"
+}
+
+$forbiddenAliasSkills = @(
+    'skills/crystallize',
+    'skills/distill'
+)
+foreach ($path in $forbiddenAliasSkills) {
+    if (Test-Path -LiteralPath (Join-Path $Root $path)) {
+        throw "$path must not exist; the main skill already handles this trigger"
+    }
 }
 
 $skillNames = @{
     'SKILL.md' = 'vault-crystallize'
-    'skills/crystallize/SKILL.md' = 'crystallize'
-    'skills/distill/SKILL.md' = 'distill'
 }
 
 $ordinaryCodexLayout = @(
-    'vault-crystallize/SKILL.md',
-    'crystallize/SKILL.md',
-    'distill/SKILL.md'
+    'vault-crystallize/SKILL.md'
 )
 foreach ($installPath in $ordinaryCodexLayout) {
     if ($installPath -notmatch '^[a-z0-9-]+/SKILL\.md$') {
@@ -58,8 +62,6 @@ foreach ($installPath in $ordinaryCodexLayout) {
 
 $ordinaryClaudeLayout = @(
     'vault-crystallize/SKILL.md',
-    'crystallize/SKILL.md',
-    'distill/SKILL.md',
     'commands/crystallize.md',
     'commands/distill.md'
 )
@@ -69,25 +71,10 @@ foreach ($installPath in $ordinaryClaudeLayout) {
     }
 }
 
-$aliases = @{
-    'skills/crystallize/SKILL.md' = 'crystallize'
-    'skills/distill/SKILL.md' = 'distill'
-}
-
 foreach ($entry in $skillNames.GetEnumerator()) {
     $content = Get-Content -Raw -LiteralPath (Join-Path $Root $entry.Key)
     if ($content -notmatch "(?m)^name:\s+$([regex]::Escape($entry.Value))$") {
         throw "$($entry.Key) must declare name: $($entry.Value)"
-    }
-}
-
-foreach ($entry in $aliases.GetEnumerator()) {
-    $content = Get-Content -Raw -LiteralPath (Join-Path $Root $entry.Key)
-    if ($content -notmatch "vault-crystallize") {
-        throw "$($entry.Key) must route back to vault-crystallize"
-    }
-    if ($content -match "plugin alias") {
-        throw "$($entry.Key) must be plugin-neutral for ordinary skill installation"
     }
 }
 
