@@ -1,65 +1,68 @@
 # vault-crystallize
 
-Reusable agent skill for checkpointing a knowledge vault into `Handoff.md` and `llm-wiki/`.
+Reusable agent skill for checkpointing an agent-managed knowledge vault into `Handoff.md` and `llm-wiki/`, bundled with portable read-only vault health scripts.
 
 ## Authority Boundary
 
-`SKILL.md` owns the behavior of the `crystallize` and `distill` workflows.
+`SKILL.md` owns the `crystallize` workflow behavior, and `scripts/` ships the portable read-only health suite.
 
 Vault protocols remain data contracts:
 
 - `AGENTS.md` defines workspace boundaries and write ownership.
-- `handoff-protocol.md` defines `Handoff.md` shape and limits.
-- `llm-wiki-protocol.md` defines wiki page schema, evidence handling, contradictions, integration, and health checks.
+- `handoff-protocol.md` (and leaves `handoff-format.md`, `handoff-context-gate.md`, `handoff-lifecycle.md`) defines recovery shape, gates, and write timing.
+- `llm-wiki-protocol.md` (and leaves `llm-wiki-schema.md`, `llm-wiki-routing.md`, `llm-wiki-evidence.md`, `llm-wiki-operations.md`, `llm-wiki-health.md`, `llm-wiki-format.md`) defines wiki page schema, evidence handling, contradictions, integration, operations, and health-check rules.
 
-There should be no separate `llm-wiki-protocol.md ## Crystallize` behavior section. Keeping even a pointer there recreates duplicate authority.
+There should be no separate `llm-wiki-protocol.md ## Crystallize` behavior section.
 
-## Commands
+## Trigger Modes
 
-- `结晶` / `结晶一下` / `crystallize`: checkpoint recovery state and stable long-term knowledge only when changed.
-- `蒸馏` / `distill`: convert a concrete source into traced evidence entries.
+- Explicit trigger (`结晶` / `结晶一下` / `crystallize`): checkpoint recovery state and stable long-term knowledge only when changed.
+- Automatic settled-completion wrap-up: runs automatically at the end of a non-trivial vault task when the deliverable and verification are closed, no user decision is pending, and revision uncertainty is low; reports **`已结晶`** alongside a brief summary of crystallized outcomes while holding off during active iteration or tentative drafting.
 
 Do not use this skill for generic doc cleanup, deep audit, memory sync, or a polished summary unless explicitly requested.
 
-## Explicit Invocation
+## Bundled Portable Health Scripts
 
-The skill remains the behavior authority. For ordinary installation, use the normal skill and command directories directly:
+`scripts/` ships read-only diagnostics that run on any machine where this skill is deployed (PowerShell 7 `pwsh` for `.ps1`; Node.js for `.mjs`):
 
-| Agent | Files | Register by copying to | Invoke |
-|---|---|---|---|
-| Codex main skill | `SKILL.md` | `~/.codex/skills/vault-crystallize/SKILL.md` | `$vault-crystallize` |
-| Codex prompts | `commands/codex/*.md` | `~/.codex/prompts/` | `/prompts:crystallize`, `/prompts:distill` |
-| Claude Code skill | `SKILL.md` | `~/.claude/skills/vault-crystallize/SKILL.md` | `/vault-crystallize` |
-| Claude Code commands | `commands/*.md` | `~/.claude/commands/` or project `.claude/commands/` | `/crystallize`, `/distill` |
-| Gemini CLI | `commands/gemini/*.toml` | `~/.gemini/commands/` or project `.gemini/commands/` | `/crystallize`, `/distill` |
+- `scripts/vault-health.ps1 [-Root <vault>] [-ReportPath <file>]` — Handoff structure and format caps, root Handoff active index, `Read First` cap, unit skeleton, agent-doc placement, frontmatter presence, `timeline.md` headings, and table aliased wikilinks.
+- `scripts/vault-meta.ps1 [-Root <vault>] [-Audit] [-StaleDays <n>] [-Confidence <...>] [-Type <...>] [-Json]` — `llm-wiki` frontmatter audit or metadata query.
+- `scripts/vault-links.ps1 [-Root <vault>] [-Json] [-ReportPath <file>]` — broken `[[wikilinks]]` and unindexed `llm-wiki` pages.
+- `scripts/vault-trigger-smoke.mjs [--root <vault>] [--json]` (and `vault-trigger-smoke.ps1`) — structural regression check for vaults maintaining `global/llm-wiki/index.md` `## Triggers` and `global/llm-wiki/trigger-smoke.md`.
 
-Notes:
+When `-Root` / `--root` is omitted, the scripts auto-detect the vault root from the current working directory. They read an optional `<!-- AGENT_POLICY_START ... AGENT_POLICY_END -->` JSON block in root `AGENTS.md` when present, and otherwise fall back to built-in portable defaults (supporting both multi-unit `projects/*` + `research/*` vaults and standalone single-unit vaults).
 
-- The main skill metadata handles `结晶`, `crystallize`, `蒸馏`, and `distill` without separate alias skills.
-- Claude command files are a compatibility path, not a plugin requirement.
-- Codex custom prompts are deprecated, but still provide explicit slash-command UX in Codex CLI and IDE extension.
-- Claude Code skills are the recommended current package format and can be invoked as `/skill-name`; `.claude/commands/` remains the legacy command format that still registers `/name`.
-- Gemini CLI loads TOML commands from `.gemini/commands/`; use `/commands reload` after copying command files into a running session.
-- This repo intentionally does not ship Codex or Claude plugin manifests; both agents use ordinary skill installation.
+During crystallization, validation checks and routine cap-compliance housekeeping run silently in the background; passing zero-finding counts are never dumped into user replies.
 
 ## Installation Model
 
-This repository is the canonical source. Each agent should install or update the skill through its own supported mechanism from:
+Install as an ordinary agent skill directory (`<agent-skills-dir>/vault-crystallize/` containing `SKILL.md` and `scripts/`). This repository intentionally does not ship standalone slash-command wrappers (`commands/`), alias skills, or plugin manifests.
+
+On a machine using Skills Manager with a local checkout:
 
 ```text
-https://github.com/WIHATN/vault-crystallize
+skills-manager-cli skills install --local <local-repository-root> --json
+skills-manager-cli skills update vault-crystallize --json
+skills-manager-cli skills deploy vault-crystallize --agent <agent-key> --json
 ```
 
-This repo does not prescribe local `.claude/skills`, `.agents/skills`, junction, or symlink layouts.
+On other machines, install directly from the GitHub repository (`https://github.com/WIHATN/vault-crystallize`) using the target agent's standard skill directory or Skills Manager `--git`.
 
-Explicit-invocation wrappers under `commands/` are source artifacts. Copy them into the target agent's supported directory only when that UX is wanted.
+## Tests
+
+Run artifact and tool regression suites with PowerShell 7:
+
+```powershell
+pwsh -NoProfile -File tests/validate-artifacts.ps1
+pwsh -NoProfile -File tests/test-vault-tools.ps1
+```
 
 ## Smoke Test
 
 After installation, start the target agent in a vault workspace and ask:
 
 ```text
-结晶一下；只说明这个 workflow 的行为权威在哪里，不要改文件。
+结晶一下；只说明这个 workflow 的行为权威和健康检测脚本在哪里，不要改文件。
 ```
 
-Expected: the agent says `vault-crystallize` / `SKILL.md` owns the crystallize workflow, protocols are only data contracts, and no deep audit or doc cleanup workflow is invoked.
+Expected: the agent says `vault-crystallize` / `SKILL.md` owns the crystallize workflow, bundled health scripts live under `<skill-dir>/scripts/`, protocols are only data contracts, and no deep audit or doc cleanup workflow is invoked.

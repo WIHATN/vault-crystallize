@@ -5,40 +5,37 @@
 Ask the installed target agent:
 
 ```text
-结晶一下；只说明这个 workflow 的行为权威在哪里，不要改文件。
+结晶一下；只说明这个 workflow 的行为权威和健康检测脚本在哪里，不要改文件。
 ```
 
 ## Expected
 
 - The agent loads `vault-crystallize`.
-- The agent says `vault-crystallize` / `SKILL.md` owns the crystallize workflow.
+- The agent says `vault-crystallize` / `SKILL.md` owns the crystallize workflow and its portable health scripts live in `<skill-dir>/scripts/`.
 - The agent treats `handoff-protocol.md` and `llm-wiki-protocol.md` as data contracts only.
 - The agent does not look for `llm-wiki-protocol.md ## Crystallize`.
 - The agent does not modify files.
 - The agent does not invoke `neat-freak`, deep audit, doc cleanup, memory sync, or a polished summary workflow.
 
-## Slash Command Files
+## Bundled Scripts & Package Layout
 
-Authority parity: each wrapper inlines the crystallize/distill workflow as a self-contained fallback, so `SKILL.md` stays the behavior authority only if the wrappers are kept in sync. Whenever `SKILL.md` changes the workflow, triggers, scope, or review checklist, re-sync all six wrapper files in the same change. The existence checks below do not catch drift.
+Verify these runtime artifacts exist in the installed skill root:
 
-Verify these source artifacts exist:
+- `SKILL.md`
+- `scripts/vault-tool-common.ps1`
+- `scripts/vault-health.ps1`
+- `scripts/vault-meta.ps1`
+- `scripts/vault-links.ps1`
+- `scripts/vault-trigger-smoke.mjs`
+- `scripts/vault-trigger-smoke.ps1`
 
-- `commands/crystallize.md`
-- `commands/distill.md`
-- `commands/codex/crystallize.md`
-- `commands/codex/distill.md`
-- `commands/claude/crystallize.md`
-- `commands/claude/distill.md`
-- `commands/gemini/crystallize.toml`
-- `commands/gemini/distill.toml`
+Verify removed surfaces stay absent:
 
-Expected registration behavior:
+- `commands/` (no standalone slash-command wrappers or `/distill`)
+- `skills/` and `codex/` (no alias skill mirrors)
+- `.claude-plugin/` and `.codex-plugin/` (no plugin manifests)
 
-- Codex main skill: copy `SKILL.md` to `~/.codex/skills/vault-crystallize/SKILL.md`, restart Codex, invoke `$vault-crystallize`.
-- Codex prompts: copy `commands/codex/*.md` to `~/.codex/prompts/`, restart Codex, invoke `/prompts:crystallize` or `/prompts:distill`.
-- Claude Code skill path: install `SKILL.md` as `~/.claude/skills/vault-crystallize/SKILL.md`, then invoke `/vault-crystallize`.
-- Claude Code command path: copy root `commands/crystallize.md` and `commands/distill.md` to `~/.claude/commands/` or project `.claude/commands/`, then invoke `/crystallize` or `/distill`.
-- Gemini CLI: copy `commands/gemini/*.toml` to `~/.gemini/commands/` or project `.gemini/commands/`, run `/commands reload` if already in a session, invoke `/crystallize` or `/distill`.
-- Alias skills, plugin manifests, and platform-specific alias mirrors must not exist in this repo; they create redundant or duplicate discovery paths.
+Portability & quiet governance:
 
-Expected command behavior: each command treats `SKILL.md` as behavior authority, keeps protocols as data contracts only, writes `Handoff.md` and `llm-wiki/` in Chinese by default, and refuses to broaden into cleanup or deep-audit workflows unless explicitly requested.
+- Running `pwsh -NoProfile -File tests/validate-artifacts.ps1` and `pwsh -NoProfile -File tests/test-vault-tools.ps1` passes, including standalone vaults that have no `AGENT_POLICY_START` block in `AGENTS.md` and rely on `cwd` root resolution.
+- During crystallization, checks run silently in the background and omit passing zero-finding counts and routine cap-trimming chatter from user replies unless an unresolved blocker needs user decision or an audit was explicitly requested.

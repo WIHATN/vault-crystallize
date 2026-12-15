@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Removes standalone command wrappers (`commands/`) and the `/distill` (`distill` / `蒸馏`) workflow; `vault-crystallize` now ships purely as a single ordinary skill focused on crystallization.
+- Bundles decoupled, portable read-only vault health scripts (`scripts/vault-health.ps1`, `vault-meta.ps1`, `vault-links.ps1`, `vault-trigger-smoke.mjs` / `.ps1`, and `vault-tool-common.ps1`) plus regression tests under `tests/`, resolving vault roots from `cwd` / `-Root` and falling back to built-in policy defaults when `AGENT_POLICY_START` is absent.
+- Adds settled-completion automatic wrap-up crystallization: triggers automatically when a non-trivial vault task finishes with closed verification, no pending user decision, and low revision uncertainty, marking **`已结晶`** alongside a concise outcome summary while holding off during active iteration or tentative drafting.
+- Makes validation checks and protocol cap-compliance housekeeping (such as sliding-window pruning of `Last Done` / `Next Actions` or `Read First` cap trimming) silent by default: passing zero-finding outputs are never dumped to the user unless an audit was explicitly requested.
+- Enforces the five-link causal-chain and transfer-criteria gate (`现象/触发 -> 机制/根因 -> 干预 -> 迁移判据 -> 证据与置信度`) before promoting conclusions to reusable methods, pitfalls, or global topics.
+- Aligns skill references with task-scoped protocol leaves, including evidence conflicts, timeline templates, and graph integration.
+- Records one compact project-timeline event for each non-trivial session that changes project state; keeps `Handoff.md` as the current recovery point.
+- Removes the hard dependency on vault-local health scripts; installed agents now use the target vault's documented checks or the built-in Review Checklist fallback.
+- Enforces task-routing discoverability for new pages and materially changed reusable entries on existing pages per `llm-wiki-routing#Integrate`, adding concise task routes without redundant cataloging.
+
 ## 0.4.2 - 2026-08-03
 
 - Removes the redundant `crystallize` and `distill` alias skills; the main skill metadata already handles those triggers.
